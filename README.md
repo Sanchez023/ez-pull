@@ -334,3 +334,7 @@ Server 可以托管 `app=ez-pull` 的控制程序包，通过定向发布下发�
 - 使用 HTTPS 反向代理，限制管理 API 来源网段。
 - 包源 Basic Auth 密码使用 `EZ_PULL_SECRET_KEY` 派生密钥加密保存。
 - 不要把管理 Token、Relay Token 写入镜像或前端。
+
+## License
+
+本项目使用 [Apache License 2.0](LICENSE)。
