@@ -46,6 +46,6 @@ Ez Pull 支持 SQLite（默认）与 PostgreSQL。表结构在 Store 初始化�
 
 - SQLite 使用 `BEGIN IMMEDIATE` 事务；PostgreSQL 使用 advisory lock。
 - 启动时会校验已存在的 `ez_pull_*` 表结构；列或主键不符合预期时拒绝启动，不自动改表。
-- 不会自动重命名或迁移 `fabric_*`、`relays`、`edges` 等旧表，也不会删除未知表。
-- 旧版本 SaaS 相关表（License、手表 OTA）不再创建，也不会读取。
+- 不会自动重命名或迁移未知表，也不会删除未知表。
+- 本项目不创建 License 或手表 OTA 表。
 - 时间戳统一为 UTC 毫秒；PostgreSQL 下整数列使用 `BIGINT`。

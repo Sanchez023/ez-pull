@@ -25,7 +25,6 @@ TOPOLOGY.md
 *.tar
 *.tar.gz
 *.tgz
-fabric-inspection-*/
 dist/
 
 # Temporary and scratch files

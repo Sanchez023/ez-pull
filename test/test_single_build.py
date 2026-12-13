@@ -63,7 +63,6 @@ class SingleBuildTests(unittest.TestCase):
                         tables = {row[0] for row in store.db.execute(
                             "SELECT name FROM sqlite_master WHERE type='table'"
                         )}
-                        self.assertFalse(any(name.startswith("fabric_") for name in tables))
                         self.assertNotIn("ez_pull_licenses", tables)
                         self.assertNotIn("ez_pull_watch_ota_packages", tables)
                         self.assertIn("ez_pull_telemetry_batches", tables)

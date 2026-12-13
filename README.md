@@ -2,25 +2,16 @@
 
 轻量化的三层 Docker 分布式部署系统：**Server** 负责控制面与 HTTP API，**Relay** 负责包缓存与边缘状态汇聚，**Edge** 只连接 Relay 并执行 Docker Compose 部署。
 
-## 与 Fabric Publish 的关系
+## 定位与范围
 
-Ez Pull 是从 Fabric Publish / Easy Pull 剥离 SaaS 能力后的独立项目，适合私有化、离线或单租户场景。当前版本**不保留旧品牌兼容**：
+Ez Pull 是面向私有化、离线和单租户场景的轻量部署系统，只依赖自有组件：
 
 - Python 包名 `ez_pull`，入口 `ez_pull.py`，镜像/二进制/systemd 服务名 `ez-pull`。
 - 环境变量统一使用 `EZ_PULL_*`，HTTP 签名头统一使用 `X-EzPull-*`。
-- 数据库表统一使用 `ez_pull_` 前缀；旧 `fabric_*` / 无前缀表不会自动迁移。
-- 管理 API 只接受 Bearer Token，不再有浏览器会话或外部身份核验。
+- 数据库表统一使用 `ez_pull_` 前缀。
+- 管理 API 只接受 Bearer Token，不提供浏览器会话或外部身份核验。
 
-已移除的 SaaS 相关能力：
-
-| 能力 | 说明 |
-| --- | --- |
-| FabricEye 平台集成 | 浏览器身份核验、租户/工厂范围、发布控制台、手环台账 |
-| License 与充电门控 | 设备识别码、License 签发/校验/撤销、`--require-license`、模型密钥注入 |
-| 手表 APK OTA | APK 上传/检查/下载接口、`apk.py`、`ota.py` |
-| S3/COS 云存储 | `S3PackageStorage` 与 `EZ_PULL_S3_*` 配置 |
-
-服务端托管包和静态文件统一落在本地目录，由 PVC / 数据卷持久化。
+服务端托管包和静态文件统一落在本地目录，由数据卷持久化。
 
 ## 架构
 
