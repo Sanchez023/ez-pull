@@ -4,10 +4,9 @@
 
 <p align="center">
   <a href="https://github.com/Sanchez023/ez-pull/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/Sanchez023/ez-pull/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="https://github.com/Sanchez023/ez-pull/releases"><img alt="release" src="https://img.shields.io/github/v/release/Sanchez023/ez-pull?display_name=tag&sort=semver"></a>
+  <a href="https://github.com/Sanchez023/ez-pull/releases/tag/v0.1.0"><img alt="release" src="https://img.shields.io/badge/release-v0.1.0-orange"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <img alt="python" src="https://img.shields.io/badge/python-3.12-blue">
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.0-8250df">
   <a href="https://github.com/Sanchez023/ez-pull/pkgs/container/ez-pull"><img alt="ghcr" src="https://img.shields.io/badge/ghcr.io-ez--pull-2496ed"></a>
 </p>
 
