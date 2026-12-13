@@ -1,0 +1,51 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.0"
+          python-version: "3.12"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Sync dependencies
+        run: uv sync --locked --no-dev
+      - name: Run tests
+        run: uv run --locked python -m unittest discover -s test -p "test_*.py" -q
+        env:
+          NO_PROXY: localhost,127.0.0.1
+      - name: Build native amd64 binary and package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          uv run --locked python scripts/build-ez-pull-binary.py --arch amd64 --mode docker --package --version "$VERSION"
+      - name: Build native arm64 binary and package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          uv run --locked python scripts/build-ez-pull-binary.py --arch arm64 --mode docker --package --version "$VERSION"
+      - name: Collect release assets
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/release
+          cp dist/single/ez_pull.py dist/release/ez_pull.py
+          cp dist/bin/amd64/ez-pull dist/release/ez-pull-linux-amd64
+          cp dist/bin/arm64/ez-pull dist/release/ez-pull-linux-arm64
+          cp "dist/bin/amd64/package/ez-pull-${VERSION}-amd64.tar" dist/release/
+          cp "dist/bin/arm64/package/ez-pull-${VERSION}-arm64.tar" dist/release/
+          (cd dist/release && sha256sum * > SHA256SUMS)
+          ls -lh dist/release
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Ez Pull ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/release/*

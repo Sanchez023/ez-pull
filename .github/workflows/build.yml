@@ -1,0 +1,34 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.13.0"
+          python-version: "3.12"
+      - name: Sync dependencies
+        run: uv sync --locked --no-dev
+      - name: Build single-file control program
+        run: uv run --locked python scripts/build-ez-pull-single.py
+      - name: Build control packages
+        run: |
+          uv run --locked python scripts/build-ez-pull-package.py --single --arch amd64 --version 0.1.0 --output dist/release
+          uv run --locked python scripts/build-ez-pull-package.py --single --arch arm64 --version 0.1.0 --output dist/release
+          cp dist/single/ez_pull.py dist/release/ez_pull.py
+          (cd dist/release && sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ez-pull-control-packages
+          path: dist/release/*

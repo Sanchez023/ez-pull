@@ -57,3 +57,23 @@ git push origin v0.1.0
 - 定向发布与中继分组
 - SQLite / PostgreSQL
 - 控制程序自更新
+
+## 5. GitHub Actions
+
+| Workflow | 触发 | 作用 |
+| --- | --- | --- |
+| `tests.yml` | push / PR | 运行单元测试 |
+| `build.yml` | push / PR | 构建单文件与控制包，上传 artifact |
+| `release.yml` | tag `v*` | 构建 amd64/arm64 原生二进制与控制包，创建 GitHub Release |
+| `container.yml` | main / tag | 构建并推送 GHCR 容器镜像 |
+
+推送 `v0.1.0` tag 后，`release.yml` 会自动产出并上传：
+
+- `ez_pull.py`
+- `ez-pull-linux-amd64`
+- `ez-pull-linux-arm64`
+- `ez-pull-0.1.0-amd64.tar`
+- `ez-pull-0.1.0-arm64.tar`
+- `SHA256SUMS`
+
+容器镜像地址：`ghcr.io/sanchez023/ez-pull:0.1.0`。

@@ -7,10 +7,15 @@
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <img alt="python" src="https://img.shields.io/badge/python-3.12-blue">
   <img alt="version" src="https://img.shields.io/badge/version-0.1.0-8250df">
+  <a href="https://github.com/Sanchez023/ez-pull/pkgs/container/ez-pull"><img alt="ghcr" src="https://img.shields.io/badge/ghcr.io-ez--pull-2496ed"></a>
 </p>
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Ez Pull architecture" width="100%">
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
 </p>
 
 ## 定位与范围
@@ -321,6 +326,17 @@ docker compose up -d
 ```
 
 Docker Compose 将宿主机的 `./files` 映射到容器 `/var/lib/ez-pull/files`，数据卷 `server-data` 保存 SQLite 与运行状态。
+
+## 容器镜像（GitHub Packages）
+
+镜像发布到 GitHub Container Registry：
+
+```bash
+docker pull ghcr.io/sanchez023/ez-pull:0.1.0
+docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 --help
+```
+
+`container` workflow 会自动构建并推送 `main` 与版本 tag。
 
 ## 控制程序自更新
 
