@@ -4,11 +4,24 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # Only rebuild when the image content can change. README/docs-only
+    # pushes do not trigger this workflow. Tag pushes ignore path filters.
+    paths:
+      - "Dockerfile"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "ez_pull.py"
+      - "ez_pull/**"
+      - ".github/workflows/container.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   publish:
@@ -39,3 +52,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
