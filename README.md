@@ -42,7 +42,7 @@ Release flow:
 
 ## Version and releases
 
-Current version: `0.1.0`. See [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases) for assets, checksums and release notes. Maintainer build steps are in [docs/release.md](docs/release.md).
+Current version: `0.1.0`. See [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases) for native amd64/arm64 binaries, relay/edge control packages, the server source bundle, `SHA256SUMS` and release notes. Maintainer build steps are in [docs/release.md](docs/release.md).
 
 ## Quick start
 
@@ -329,6 +329,12 @@ Images are published to GitHub Container Registry:
 ```bash
 docker pull ghcr.io/sanchez023/ez-pull:0.1.0
 docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 --help
+```
+
+The image contains the full `ez_pull` package and supports **server, relay, edge, service and admin** roles:
+
+```bash
+docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 server --help
 ```
 
 The `container` workflow builds and pushes `main` and version tags.

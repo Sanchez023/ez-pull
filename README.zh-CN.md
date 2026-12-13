@@ -42,7 +42,7 @@ Ez Pull 是面向私有化、离线和单租户场景的轻量部署系统，只
 
 ## 版本与发布
 
-当前版本：`0.1.0`。发布包、校验文件和版本说明见 [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases)；维护者构建步骤见 [docs/release.md](docs/release.md)。
+当前版本：`0.1.0`。发布页提供 amd64/arm64 原生二进制、Relay/Edge 控制包、Server 源码分发包、`SHA256SUMS` 和版本说明，见 [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases)；维护者构建步骤见 [docs/release.md](docs/release.md)。
 
 ## 快速开始
 
@@ -329,6 +329,12 @@ Docker Compose 将宿主机的 `./files` 映射到容器 `/var/lib/ez-pull/files
 ```bash
 docker pull ghcr.io/sanchez023/ez-pull:0.1.0
 docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 --help
+```
+
+镜像内包含完整的 `ez_pull` 包，支持 **server、relay、edge、service、admin** 全部角色：
+
+```bash
+docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 server --help
 ```
 
 `container` workflow 会自动构建并推送 `main` 与版本 tag。
