@@ -42,7 +42,7 @@ Ez Pull 是面向私有化、离线和单租户场景的轻量部署系统，只
 
 ## 版本与发布
 
-当前版本：`0.1.0`。发布页提供 amd64/arm64 原生二进制、Relay/Edge 控制包、Server 源码分发包、`SHA256SUMS` 和版本说明，见 [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases)；维护者构建步骤见 [docs/release.md](docs/release.md)。
+当前版本：`0.1.0`。发布页提供 amd64/arm64 原生二进制、Relay/Edge 控制包、Server 源码分发包、按架构的 `all` 统一分发包、`SHA256SUMS` 和版本说明，见 [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases)；维护者构建步骤见 [docs/release.md](docs/release.md)。
 
 ## 快速开始
 

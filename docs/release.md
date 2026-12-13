@@ -37,6 +37,8 @@ cd dist/release && sha256sum * > SHA256SUMS
 | `ez-pull-0.1.0-amd64.tar` | Relay/Edge 控制包（amd64 manifest） |
 | `ez-pull-0.1.0-arm64.tar` | Relay/Edge 控制包（arm64 manifest） |
 | `ez-pull-server-0.1.0.tar.gz` | Server 源码分发包（Python 包、依赖锁、安装脚本与文档） |
+| `ez-pull-0.1.0-amd64-all.tar.gz` | 统一分发包：amd64 原生二进制 + Server Python 包 |
+| `ez-pull-0.1.0-arm64-all.tar.gz` | 统一分发包：arm64 原生二进制 + Server Python 包 |
 | `ez-pull` | Nuitka 原生二进制（在对应 Linux 构建机产出） |
 | `SHA256SUMS` | 发布资产摘要 |
 
@@ -76,6 +78,8 @@ git push origin v0.1.0
 - `ez-pull-0.1.0-amd64.tar`
 - `ez-pull-0.1.0-arm64.tar`
 - `ez-pull-server-0.1.0.tar.gz`
+- `ez-pull-0.1.0-amd64-all.tar.gz`
+- `ez-pull-0.1.0-arm64-all.tar.gz`
 - `SHA256SUMS`
 
 容器镜像地址：`ghcr.io/sanchez023/ez-pull:0.1.0`。

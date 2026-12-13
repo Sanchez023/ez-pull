@@ -44,6 +44,17 @@ jobs:
           tar -czf "dist/release/ez-pull-server-${VERSION}.tar.gz" \
             ez_pull.py ez_pull pyproject.toml uv.lock install.sh Dockerfile docker-compose.yml \
             README.md README.zh-CN.md LICENSE NOTICE docs deploy scripts test
+          for ARCH in amd64 arm64; do
+            STAGE="dist/release/all-${ARCH}"
+            rm -rf "$STAGE"
+            mkdir -p "$STAGE"
+            cp "dist/bin/${ARCH}/ez-pull" "$STAGE/ez-pull"
+            cp ez_pull.py pyproject.toml uv.lock install.sh Dockerfile docker-compose.yml \
+              README.md README.zh-CN.md LICENSE NOTICE "$STAGE/"
+            cp -a ez_pull docs deploy "$STAGE/"
+            tar -czf "dist/release/ez-pull-${VERSION}-${ARCH}-all.tar.gz" -C "$STAGE" .
+            rm -rf "$STAGE"
+          done
           (cd dist/release && sha256sum * > SHA256SUMS)
           ls -lh dist/release
       - name: Create GitHub Release
