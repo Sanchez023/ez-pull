@@ -1,0 +1,12 @@
+[project]
+name = "ez-pull"
+version = "0.1.0"
+description = "Ez Pull 服务、分发中继与边缘节点"
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography",
+    "psycopg[binary]",
+]
+
+[tool.uv]
+package = false

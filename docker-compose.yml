@@ -1,0 +1,20 @@
+services:
+  server:
+    build: .
+    command: ["server", "--host", "0.0.0.0", "--port", "8080", "--db", "/var/lib/ez-pull/server.db", "--files", "/var/lib/ez-pull/files"]
+    environment:
+      EZ_PULL_TOKEN: ${EZ_PULL_TOKEN:?set EZ_PULL_TOKEN}
+      EZ_PULL_REGISTER_TOKEN: ${EZ_PULL_REGISTER_TOKEN:-}
+      EZ_PULL_SECRET_KEY: ${EZ_PULL_SECRET_KEY:?set EZ_PULL_SECRET_KEY}
+    networks:
+      default:
+        aliases:
+          - ez-pull
+    ports:
+      - "8080:8080"
+    volumes:
+      - server-data:/var/lib/ez-pull
+      - ./files:/var/lib/ez-pull/files
+
+volumes:
+  server-data:

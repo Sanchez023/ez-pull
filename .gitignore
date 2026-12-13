@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Runtime data, databases, and credentials
+data/
+*.db
+*.sqlite
+*.sqlite3
+smoke-cookies.txt
+.env
+*.env
+!.env.example
+
+# Private keys and VM/test fixtures
+.vmtest/
+.edge-arm-edit/
+.tmp_image_inspect/
+TOPOLOGY.md
+
+# Build outputs and packaged releases
+*.tar
+*.tar.gz
+*.tgz
+fabric-inspection-*/
+dist/
+
+# Temporary and scratch files
+tmp_*
+test_patch.txt
+
+# Edge batch secrets and rendered per-node configs
+scripts/edge_batch/nodes.json
+scripts/edge_batch/rendered/
+
+# Factory frpc batch secrets and per-node configs
+scripts/frpc_batch/nodes.json
+scripts/frpc_batch/local-configs/
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

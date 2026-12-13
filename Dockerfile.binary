@@ -1,0 +1,46 @@
+# Build a compiled relay/edge control binary with Nuitka.
+# The single-file Python source is generated first:
+#   python3 scripts/build-ez-pull-single.py
+#
+# ARM64 example:
+#   docker buildx build --platform linux/arm64 \
+#     --build-arg TARGET_PLATFORM=linux/arm64 \
+#     -f Dockerfile.binary -t ez-pull-binary:arm64 --load .
+#   docker run --rm --platform linux/arm64 \
+#     -v "$PWD/dist/bin/arm64:/export" ez-pull-binary:arm64 \
+#     sh -c 'cp -a /out/ez-pull /export/ez-pull'
+ARG TARGET_PLATFORM=linux/arm64
+# Match this to the oldest target distro. Bookworm binaries may require a
+# newer glibc than Debian 11/Bullseye edge hosts; use
+# --build-arg BASE_IMAGE=python:3.12-slim-bullseye when needed.
+ARG BASE_IMAGE=python:3.12-slim-bookworm
+FROM --platform=${TARGET_PLATFORM} ${BASE_IMAGE}
+
+ARG NUITKA_VERSION=2.7.12
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates gcc g++ make patchelf zlib1g-dev ccache \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --no-cache-dir \
+        "nuitka==${NUITKA_VERSION}" ordered-set zstandard
+
+WORKDIR /src
+COPY dist/single/ez_pull.py /src/ez_pull.py
+
+RUN set -eux; \
+    mkdir -p /out; \
+    python -m nuitka \
+        --onefile \
+        --assume-yes-for-downloads \
+        --remove-output \
+        --lto=no \
+        --jobs=2 \
+        --output-dir=/out \
+        --output-filename=ez-pull \
+        /src/ez_pull.py; \
+    if [ ! -f /out/ez-pull ]; then \
+        cp /out/ez-pull.bin /out/ez-pull; \
+    fi; \
+    chmod 0755 /out/ez-pull; \
+    ls -lh /out/ez-pull
