@@ -1,81 +1,111 @@
-# Ez Pull
+<div align="center">
 
-A lightweight three-tier Docker deployment system: **Server** owns the control plane and HTTP API, **Relay** caches packages and aggregates edge state, and **Edge** connects only to relays and runs Docker Compose deployments.
+<h1>Ez Pull</h1>
 
-<p align="center">
+<strong>A lightweight, self-hosted three-tier Docker deployment system.</strong>
+
+<p>
+  <strong>Server</strong> control plane &nbsp;·&nbsp;
+  <strong>Relay</strong> package cache &nbsp;·&nbsp;
+  <strong>Edge</strong> Docker Compose runtime
+</p>
+
+<p>
   <a href="https://github.com/Sanchez023/ez-pull/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/Sanchez023/ez-pull/actions/workflows/tests.yml/badge.svg"></a>
   <a href="https://github.com/Sanchez023/ez-pull/releases/tag/v0.1.0"><img alt="release" src="https://img.shields.io/badge/release-v0.1.0-orange"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <img alt="python" src="https://img.shields.io/badge/python-3.12-blue">
   <a href="https://github.com/Sanchez023/ez-pull/pkgs/container/ez-pull"><img alt="ghcr" src="https://img.shields.io/badge/ghcr.io-ez--pull-2496ed"></a>
+  <a href="https://github.com/Sanchez023/ez-pull/issues"><img alt="issues" src="https://img.shields.io/github/issues/Sanchez023/ez-pull"></a>
 </p>
+
+<p>
+  <a href="README.zh-CN.md">简体中文</a> · <strong>English</strong>
+</p>
+
+</div>
 
 <p align="center">
   <img src="docs/architecture.svg" alt="Ez Pull architecture" width="100%">
 </p>
 
-<p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <strong>English</strong>
-</p>
+> [!NOTE]
+> Ez Pull is designed for private, offline and single-tenant deployments. It ships with its own control plane, package storage, authentication and audit trail.
 
-## Scope
+## ✨ Why Ez Pull?
 
-Ez Pull is a lightweight deployment system for private, offline and single-tenant environments. It only depends on its own components:
+| Feature | Description |
+| --- | --- |
+| 📦 **Hosted packages** | Upload once; versions are immutable by `app + version + arch`. |
+| 🎯 **Targeted releases** | Roll out explicitly to relay groups, not to the whole fleet. |
+| 🛰️ **Relay caching** | Factories pull packages from a local relay, not the control plane. |
+| 🐳 **Compose-native edges** | Every edge deploys with `docker compose up -d`. |
+| 🗄️ **SQLite or PostgreSQL** | Start small with SQLite, move to PostgreSQL when needed. |
+| 🔐 **Least-privilege tokens** | Separate admin, registration, relay and edge credentials. |
+| 🔁 **Self-update** | Control-program updates use the same package pipeline. |
+| 🧾 **Audit & history** | Deployment events, commands and admin actions are recorded. |
 
-- Python package `ez_pull`, entry point `ez_pull.py`, image/binary/systemd service `ez-pull`.
-- Environment variables use the `EZ_PULL_*` prefix; HTTP signature headers use `X-EzPull-*`.
-- Database tables use the `ez_pull_` prefix.
-- The management API only accepts Bearer tokens. There is no browser session or external identity verification.
+## 📊 At a Glance
 
-Hosted packages and static files live in a local directory persisted by a data volume.
+| Item | Value |
+| --- | --- |
+| Roles | Server · Relay · Edge |
+| Control plane | Python 3.12 HTTP API |
+| Edge runtime | Docker Engine + Compose v2 |
+| Package storage | Local directory (`/var/lib/ez-pull/files`) |
+| Database | SQLite or PostgreSQL |
+| Container image | `ghcr.io/sanchez023/ez-pull` |
+| License | Apache-2.0 |
 
-## Architecture
-
-The diagram above shows the Server / Relay / Edge layers and the data flow for publishing, relay caching and edge deployment.
-
-Release flow:
+## 🧭 Architecture
 
 <p align="center">
   <img src="docs/release-flow.svg" alt="Ez Pull release flow" width="100%">
 </p>
 
-## Version and releases
+| Role | Responsibility |
+| --- | --- |
+| **Server** | Management API, package metadata, targeted releases, audit and deployment history. |
+| **Relay** | Syncs desired state, caches packages by architecture and buffers edge telemetry. |
+| **Edge** | Registers with a relay, downloads packages locally and keeps Compose workloads healthy. |
 
-Current version: `0.1.0`. See [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases) for native amd64/arm64 binaries, relay/edge control packages, the server source bundle, unified per-arch `all` bundles, `SHA256SUMS` and release notes. Maintainer build steps are in [docs/release.md](docs/release.md).
+> [!TIP]
+> Server never talks to edges directly. Relays isolate factories from the control plane and serve packages locally.
 
-## Quick start
+## 🚀 Quick Start
 
-The project uses Python 3.12 and uv:
+Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), and Docker only for edge nodes.
 
 ```bash
+git clone https://github.com/Sanchez023/ez-pull.git
+cd ez-pull
 uv sync --locked
 ```
 
-SQLite local development (no automatic `.env` loading):
+Start a local three-node stack with SQLite:
 
 ```bash
-uv run --locked python ez_pull.py server --db ./data/server.db --token dev-token --secret-key dev-secret
-uv run --locked python ez_pull.py relay --server http://127.0.0.1:8080 --db ./data/relay.db --packages ./data/packages --token dev-token --port 8081
-uv run --locked python ez_pull.py edge --relay http://127.0.0.1:8081 --data ./data/edge --token dev-token
+# Terminal 1 — control plane
+uv run --locked python ez_pull.py server \
+  --db ./data/server.db --token dev-token --secret-key dev-secret
+
+# Terminal 2 — relay
+uv run --locked python ez_pull.py relay \
+  --server http://127.0.0.1:8080 --db ./data/relay.db \
+  --packages ./data/packages --token dev-token --port 8081
+
+# Terminal 3 — edge
+uv run --locked python ez_pull.py edge \
+  --relay http://127.0.0.1:8081 --data ./data/edge --token dev-token
 ```
 
-Run tests:
+Run the test suite:
 
 ```bash
-uv run --locked python -m unittest discover -s test -p "test_*.py" -q
+NO_PROXY=localhost,127.0.0.1 uv run --locked python -m unittest discover -s test -p "test_*.py" -q
 ```
 
-If a system proxy interferes with local HTTP tests, set `NO_PROXY=localhost,127.0.0.1`.
-
-## Roles and commands
-
-```bash
-python3 ez_pull.py server --help
-python3 ez_pull.py relay --help
-python3 ez_pull.py edge --help
-python3 ez_pull.py service --help
-python3 ez_pull.py admin --help
-```
+## 🧱 Core Concepts
 
 ### Server
 
@@ -106,7 +136,7 @@ python3 ez_pull.py relay \
   --host 0.0.0.0 --port 8080
 ```
 
-Relay `--server-token` is only used for enrollment; `--relay-token` is the relay's dedicated credential for later server calls.
+`--server-token` is only used for enrollment; `--relay-token` is the relay's dedicated credential for later server calls.
 
 ### Edge
 
@@ -121,8 +151,6 @@ python3 ez_pull.py edge \
 
 Edge accepts multiple comma-separated relays and fails over in order. It polls every 60 seconds by default; failed versions use exponential backoff and eventually enter a quarantine period.
 
-Manage the active release containers:
-
 ```bash
 python3 ez_pull.py service status
 python3 ez_pull.py service start
@@ -130,9 +158,7 @@ python3 ez_pull.py service stop
 python3 ez_pull.py service restart
 ```
 
-## Package format
-
-An application package is a tar/tar.gz archive containing at least:
+## 📦 Package Format
 
 ```text
 demo-1.0.0-arm64.tar.gz
@@ -145,33 +171,32 @@ demo-1.0.0-arm64.tar.gz
         └── demo.tar
 ```
 
-Example `manifest.yaml`:
-
 ```yaml
 app: demo
 version: 1.0.0
 arch: arm64
 ```
 
-The server validates uploads:
+The server validates every upload:
 
 - `manifest.yaml` and `compose.yaml` must exist.
 - Upload app/version must match the manifest.
-- No symlinks, hard links or path traversal inside the archive.
-- Expanded size is capped at 8 GiB; a single upload is capped at 2 GiB.
+- No symlinks, hard links or path traversal.
+- Expanded size is capped at 8 GiB; a single upload at 2 GiB.
 - Files listed in `checksums.sha256` must exist and match.
 
-Versions are immutable by `app + version + arch`. Re-uploading identical bytes returns `unchanged`; different bytes require a new version.
+> [!NOTE]
+> Versions are immutable by `app + version + arch`. Re-uploading identical bytes returns `unchanged`; different bytes require a new version.
 
-### Manifest helper
+### Manifest Helper
 
-`scripts/package-manifest.py` is a generic manifest inspection and normalization tool with no application-specific fields:
+`scripts/package-manifest.py` is a generic manifest inspection and normalization tool:
 
 ```bash
-# Inspect app/version/arch and verify checksums.sha256
+# Inspect app/version/arch and verify checksums
 python3 scripts/package-manifest.py --package dist/demo-1.0.0.tar.gz --verify
 
-# Compute a SHA-256 from a local file, write it to any field, update checksums and repack
+# Compute a SHA-256 from a local file and write it to any field
 python3 scripts/package-manifest.py --package dist/demo-1.0.0.tar.gz \
   --hash artifact_sha256=./build/artifact.bin --fix
 
@@ -184,9 +209,9 @@ python3 scripts/package-manifest.py --package dist/demo-1.0.0.tar.gz \
   --require app --require version --require arch
 ```
 
-## Targeted releases and relay groups
+## 🎯 Targeted Releases
 
-Uploading a package only hosts it on the server. A relay pulls it only after a targeted release assigns the package to the relay's group:
+Uploading a package only hosts it. A relay pulls it only after a targeted release assigns the package to the relay's group:
 
 ```bash
 curl -X POST http://127.0.0.1:8080/api/v1/targeted-releases \
@@ -197,74 +222,34 @@ curl -X POST http://127.0.0.1:8080/api/v1/targeted-releases \
 
 A factory normally maps to one relay group. A group can contain multiple relays; ungrouped relays receive no packages.
 
-## Authentication
+## 🔐 Security Model
 
-The management API uses Bearer tokens:
+| Credential | Scope |
+| --- | --- |
+| `EZ_PULL_TOKEN` | Full management API. Never distribute to relays or edges. |
+| `EZ_PULL_REGISTER_TOKEN` | Only `POST /api/v1/register/relay`. |
+| Relay token | Its own `desired`, `commands`, `heartbeat`, `telemetry`, package downloads and acknowledgements. |
+| Edge token | Relay API only. |
 
-```bash
-curl -H 'Authorization: Bearer dev-token' \
-  http://127.0.0.1:8080/api/v1/relays
-```
+Server-to-relay requests carry a timestamp, node ID, body SHA-256 and HMAC-SHA256 signature under `X-EzPull-*` headers.
 
-Server-to-relay requests carry a timestamp, node ID, body SHA-256 and HMAC-SHA256 signature under `X-EzPull-*` headers. Relay-to-edge requests only use a Bearer token.
+> [!IMPORTANT]
+> Replace all default tokens and secrets before exposing the server. Use TLS at a reverse proxy and restrict management API source networks.
 
-Two levels of least privilege:
+## 🗄️ Storage & Database
 
-- `EZ_PULL_REGISTER_TOKEN` / `--register-token` can only call `POST /api/v1/register/relay`.
-- A relay submits its `--relay-token` during enrollment; the server stores only its digest. That token can only access its own relay's `desired`, `commands`, `heartbeat`, `telemetry`, package downloads, source lookup and command acknowledgements.
-- The server `EZ_PULL_TOKEN` should never be distributed to relays or edges.
-
-## Local storage and downloads
-
-The server includes an nginx-like static download directory at `/var/lib/ez-pull/files`, served at `/download/`:
+Server-hosted packages and static files live in `/var/lib/ez-pull/files` and are served at `/download/`:
 
 ```bash
 mkdir -p /var/lib/ez-pull/files/demo
 cp demo-1.0.0.tar.gz /var/lib/ez-pull/files/demo/
 ```
 
-Features:
+The download endpoint supports directory indexes, `HEAD`, `Range`, `ETag`, `Last-Modified` and path-traversal protection. For production, let nginx terminate TLS and serve large files directly; see [`deploy/nginx.ez-pull.conf`](deploy/nginx.ez-pull.conf).
 
-- Directory index, file download and `HEAD`.
-- `Range` resume.
-- `ETag`, `Last-Modified` and `Accept-Ranges`.
-- Path traversal and out-of-root symlink protection.
+SQLite is the default. Set `EZ_PULL_DB=postgresql://...` to use PostgreSQL. The schema is created automatically on startup and uses 19 tables with the `ez_pull_` prefix. See [`docs/database-schema.md`](docs/database-schema.md).
 
-For production, terminate TLS and rate-limit uploads at nginx and serve `/download/` directly; see [deploy/nginx.ez-pull.conf](deploy/nginx.ez-pull.conf).
-
-## Database
-
-SQLite is the default. Set `EZ_PULL_DB=postgresql://...` to use PostgreSQL. The schema is created automatically on startup.
-
-There are 19 tables, all prefixed with `ez_pull_`:
-
-| Table | Purpose |
-| --- | --- |
-| `ez_pull_relays` | Relay identity, token digest, group and online state |
-| `ez_pull_edges` | Edge registration, relay assignment, current/target version and status |
-| `ez_pull_package_artifacts` | app/version/arch artifact index and digests |
-| `ez_pull_targeted_releases` | Targeted release targets |
-| `ez_pull_targeted_release_groups` | Release-to-group mapping |
-| `ez_pull_relay_groups` | Relay groups |
-| `ez_pull_relay_group_sources` | Group-to-source bindings |
-| `ez_pull_relay_group_policies` | Legacy application policy compatibility |
-| `ez_pull_relay_group_policy_sources` | Policy-to-source bindings |
-| `ez_pull_package_sources` | Package source configuration and credentials |
-| `ez_pull_commands` | Remote commands and acknowledgements |
-| `ez_pull_telemetry_snapshots` | Relay snapshots pending upload |
-| `ez_pull_deployment_events` | Deployment history and pending events |
-| `ez_pull_relay_event_cursors` | Event sequence cursors |
-| `ez_pull_telemetry_batches` | Telemetry batch idempotency |
-| `ez_pull_audit_events` | Management audit log |
-| `ez_pull_signed_requests` | Signed request replay protection |
-| `ez_pull_retired_nodes` | Retired node tombstones |
-| `ez_pull_desired_releases` | Legacy release table, retained only |
-
-See [docs/database-schema.md](docs/database-schema.md).
-
-## Admin CLI
-
-The `admin` subcommand manages everything through the HTTP API:
+## 🧰 Admin CLI
 
 ```bash
 export EZ_PULL_SERVER=https://ez-pull.example.com
@@ -276,30 +261,28 @@ python3 ez_pull.py admin package upload --app demo --version 1.0.0 --arch amd64 
 python3 ez_pull.py admin target upsert --app demo --version 1.0.0 --groups factory-a
 ```
 
-Resources include `relay`, `edge`, `group`, `target`, `package`, `audit`, `deployment`, `download` and `source`.
+Resources: `relay`, `edge`, `group`, `target`, `package`, `audit`, `deployment`, `download`, `source`.
 
-## Single-file and native binaries
+## 🛠️ Build & Install
 
-The relay/edge control program can be built as a standard-library-only single file:
+### Single-file control program
 
 ```bash
 python3 scripts/build-ez-pull-single.py
-# output: dist/single/ez_pull.py
+# dist/single/ez_pull.py
 
 python3 scripts/build-ez-pull-package.py --single --arch arm64 --output dist/single-pkg
 ```
 
-Nuitka native binary:
+### Native binary
 
 ```bash
 python3 scripts/build-ez-pull-binary.py --arch arm64 --mode docker --package
-# output: dist/bin/arm64/ez-pull
-#         dist/bin/arm64/package/ez-pull-<version>-arm64.tar
+# dist/bin/arm64/ez-pull
+# dist/bin/arm64/package/ez-pull-<version>-arm64.tar
 ```
 
-## Install and service
-
-Linux + systemd:
+### systemd
 
 ```bash
 sudo ./install.sh server
@@ -307,48 +290,86 @@ sudo ./install.sh relay --server http://server:8080 --token change-me
 sudo ./install.sh edge --relay http://relay:8080 --token change-me
 ```
 
-The installer creates `/opt/ez-pull`, data directories and `/etc/systemd/system/ez-pull.service`. Relay and edge nodes require the compiled `ez-pull` binary.
+The installer creates `/opt/ez-pull`, data directories and `/etc/systemd/system/ez-pull.service`.
 
-Full deployment steps are in [docs/ez-pull-deployment-guide.md](docs/ez-pull-deployment-guide.md).
+## 📥 Releases & Container
 
-## Docker
-
-```bash
-docker build -t ez-pull:local .
-docker run --rm ez-pull:local --help
-docker compose up -d
-```
-
-Docker Compose maps the host `./files` directory to `/var/lib/ez-pull/files` and keeps SQLite/runtime state in the `server-data` volume.
-
-## Container image
-
-Images are published to GitHub Container Registry:
+| Channel | Link |
+| --- | --- |
+| GitHub Release | [`v0.1.0`](https://github.com/Sanchez023/ez-pull/releases/tag/v0.1.0) |
+| Container image | `ghcr.io/sanchez023/ez-pull:0.1.0` |
+| Source bundle | `ez-pull-server-0.1.0.tar.gz` |
+| Unified bundles | `ez-pull-0.1.0-<arch>-all.tar.gz` (native binary + server package) |
 
 ```bash
 docker pull ghcr.io/sanchez023/ez-pull:0.1.0
-docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 --help
-```
-
-The image contains the full `ez_pull` package and supports **server, relay, edge, service and admin** roles:
-
-```bash
 docker run --rm ghcr.io/sanchez023/ez-pull:0.1.0 server --help
 ```
 
-The `container` workflow builds and pushes `main` and version tags.
+The image contains the full `ez_pull` package and supports **server, relay, edge, service and admin** roles.
 
-## Control-program self-update
+> [!NOTE]
+> Standalone native binaries and control packages cover Relay/Edge only. Use the `*-all.tar.gz` bundles or the container image when you need Server + Relay + Edge together.
 
-The server can host a control package with `app=ez-pull` and deliver it to relays and edges through a targeted release. A control package contains `manifest.yaml`, `compose.yaml`, `checksums.sha256` and either `ez_pull.py` or the `ez-pull` binary. Nodes verify checksums, replace the program and roll back if startup fails.
+## 🔁 Self-update
 
-## Security notes
+The server can host a control package with `app=ez-pull` and deliver it through a targeted release. A control package contains `manifest.yaml`, `compose.yaml`, `checksums.sha256` and either `ez_pull.py` or the `ez-pull` binary. Nodes verify checksums, replace the program and roll back if startup fails.
 
-- Replace `EZ_PULL_TOKEN`, `EZ_PULL_REGISTER_TOKEN` and `EZ_PULL_SECRET_KEY` in production.
-- Terminate TLS at a reverse proxy and restrict management API source networks.
-- Package-source Basic Auth passwords are encrypted with a key derived from `EZ_PULL_SECRET_KEY`.
-- Never bake management or relay tokens into images or frontends.
+## 🧪 Development
 
-## License
+```bash
+uv sync --locked
+NO_PROXY=localhost,127.0.0.1 uv run --locked python -m unittest discover -s test -p "test_*.py" -q
+```
 
-Licensed under the [Apache License 2.0](LICENSE).
+| Workflow | Trigger | Purpose |
+| --- | --- | --- |
+| `tests.yml` | push / PR | Unit tests |
+| `build.yml` | push / PR | Single file + control packages |
+| `release.yml` | `v*` tag | Native amd64/arm64 binaries and GitHub Release |
+| `container.yml` | `main` / tag | GHCR container image |
+
+## 📚 Documentation
+
+| Document | Description |
+| --- | --- |
+| [`docs/ez-pull-deployment-guide.md`](docs/ez-pull-deployment-guide.md) | Step-by-step deployment guide |
+| [`docs/database-schema.md`](docs/database-schema.md) | Tables, indexes and initialization |
+| [`docs/release.md`](docs/release.md) | Maintainer release checklist |
+| [`docs/architecture.svg`](docs/architecture.svg) | Architecture diagram |
+| [`docs/release-flow.svg`](docs/release-flow.svg) | Release flow diagram |
+
+## 🗺️ Roadmap
+
+- [x] Three-tier Server / Relay / Edge deployment
+- [x] Local package storage and `/download/`
+- [x] Targeted releases and relay groups
+- [x] SQLite and PostgreSQL backends
+- [x] Native amd64/arm64 binaries
+- [x] GHCR container image
+- [ ] Additional storage backends
+- [ ] More deployment examples
+
+## 🤝 Contributing
+
+Contributions are welcome.
+
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feat/your-feature`.
+3. Keep changes focused and add tests.
+4. Run `uv run --locked python -m unittest discover -s test -p "test_*.py" -q`.
+5. Open a pull request.
+
+Please keep public behavior, configuration names and package formats backward compatible unless the change explicitly requires a migration.
+
+## 📄 License
+
+Licensed under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) for attribution.
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=Sanchez023/ez-pull&type=Date)](https://star-history.com/#Sanchez023/ez-pull&Date)
+
+<div align="center">
+  <sub>Built with ❤️ for private, offline and single-tenant deployments.</sub>
+</div>
