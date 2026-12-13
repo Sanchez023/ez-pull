@@ -1,0 +1,128 @@
+<svg width="1200" height="760" viewBox="0 0 1200 760" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Ez Pull architecture</title>
+  <desc id="desc">Admin and CI talk to the server. The server manages relays. Relays cache packages and forward desired state to edges, which run Docker Compose workloads.</desc>
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0969da"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a7f37"/>
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      .title { font: 700 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .subtitle { font: 400 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606a; }
+      .box-title { font: 600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .box-sub { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606a; }
+      .label { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606a; }
+      .mono { font: 500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; fill: #1f2328; }
+      .badge { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#ffffff"/>
+
+  <text x="60" y="62" class="title">Ez Pull</text>
+  <text x="60" y="88" class="subtitle">Lightweight three-tier Docker deployment: server, relay and edge.</text>
+
+  <!-- Top badges -->
+  <rect x="60" y="106" width="112" height="26" rx="13" fill="#ddf4ff" stroke="#54aeff"/>
+  <text x="116" y="123" text-anchor="middle" class="badge" fill="#0969da">Apache-2.0</text>
+  <rect x="182" y="106" width="92" height="26" rx="13" fill="#dafbe1" stroke="#4ac26b"/>
+  <text x="228" y="123" text-anchor="middle" class="badge" fill="#1a7f37">Python 3.12</text>
+  <rect x="284" y="106" width="82" height="26" rx="13" fill="#fbefff" stroke="#c297ff"/>
+  <text x="325" y="123" text-anchor="middle" class="badge" fill="#8250df">v0.1.0</text>
+
+  <!-- Admin / CI -->
+  <rect x="60" y="210" width="230" height="132" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <rect x="60" y="210" width="230" height="42" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+  <rect x="60" y="236" width="230" height="16" fill="#f6f8fa"/>
+  <text x="80" y="238" class="box-title">Admin / CI</text>
+  <text x="80" y="274" class="box-sub">REST API clients</text>
+  <text x="80" y="296" class="box-sub">Bearer Token</text>
+  <text x="80" y="318" class="box-sub">package upload · release</text>
+
+  <!-- Server -->
+  <rect x="390" y="160" width="360" height="238" rx="16" fill="#ffffff" stroke="#0969da" stroke-width="2"/>
+  <rect x="390" y="160" width="360" height="54" rx="16" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <rect x="390" y="198" width="360" height="16" fill="#ddf4ff"/>
+  <text x="410" y="195" class="box-title">Server</text>
+  <text x="730" y="195" text-anchor="end" class="mono">:8080</text>
+  <text x="410" y="242" class="box-sub">Control plane</text>
+  <text x="410" y="266" class="box-sub">Package metadata &amp; target releases</text>
+  <text x="410" y="290" class="box-sub">Audit · telemetry · deployment history</text>
+  <text x="410" y="314" class="box-sub">Local package storage + /download/</text>
+  <rect x="410" y="336" width="320" height="42" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="426" y="362" class="mono">SQLite  ·  PostgreSQL</text>
+
+  <!-- Relay -->
+  <rect x="880" y="160" width="260" height="238" rx="16" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="880" y="160" width="260" height="54" rx="16" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+  <rect x="880" y="198" width="260" height="16" fill="#dafbe1"/>
+  <text x="900" y="195" class="box-title">Relay</text>
+  <text x="1120" y="195" text-anchor="end" class="mono">:7402</text>
+  <text x="900" y="242" class="box-sub">Desired state cache</text>
+  <text x="900" y="266" class="box-sub">Package cache by arch</text>
+  <text x="900" y="290" class="box-sub">Telemetry buffer</text>
+  <text x="900" y="314" class="box-sub">Edge registration</text>
+  <rect x="900" y="336" width="220" height="42" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="916" y="362" class="mono">SQLite  ·  packages/</text>
+
+  <!-- Edge A -->
+  <rect x="700" y="500" width="220" height="150" rx="16" fill="#ffffff" stroke="#8250df" stroke-width="2"/>
+  <rect x="700" y="500" width="220" height="48" rx="16" fill="#fbefff" stroke="#8250df" stroke-width="2"/>
+  <rect x="700" y="532" width="220" height="16" fill="#fbefff"/>
+  <text x="718" y="531" class="box-title">Edge</text>
+  <text x="902" y="531" text-anchor="end" class="mono">amd64</text>
+  <text x="718" y="574" class="box-sub">Polls desired state</text>
+  <text x="718" y="598" class="box-sub">Downloads from Relay</text>
+  <text x="718" y="622" class="box-sub">docker compose up -d</text>
+
+  <!-- Edge B -->
+  <rect x="960" y="500" width="220" height="150" rx="16" fill="#ffffff" stroke="#8250df" stroke-width="2"/>
+  <rect x="960" y="500" width="220" height="48" rx="16" fill="#fbefff" stroke="#8250df" stroke-width="2"/>
+  <rect x="960" y="532" width="220" height="16" fill="#fbefff"/>
+  <text x="978" y="531" class="box-title">Edge</text>
+  <text x="1162" y="531" text-anchor="end" class="mono">arm64</text>
+  <text x="978" y="574" class="box-sub">Multiple relays</text>
+  <text x="978" y="598" class="box-sub">Health checks</text>
+  <text x="978" y="622" class="box-sub">Automatic rollback</text>
+
+  <!-- Admin -> Server -->
+  <path d="M 290 276 H 382" stroke="#0969da" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="306" y="262" class="label">Bearer Token</text>
+  <text x="306" y="296" class="label">upload / target</text>
+
+  <!-- Server -> Relay -->
+  <path d="M 750 226 H 872" stroke="#1a7f37" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="762" y="212" class="label">register</text>
+  <text x="762" y="246" class="label">desired</text>
+
+  <!-- Relay -> Server (telemetry) -->
+  <path d="M 872 330 H 750" stroke="#57606a" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="770" y="320" class="label">telemetry batches</text>
+
+  <!-- Relay -> Edges -->
+  <path d="M 960 398 L 830 492" stroke="#8250df" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="846" y="446" class="label">package download</text>
+  <path d="M 1030 398 L 1070 492" stroke="#8250df" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="1032" y="462" class="label">desired / package</text>
+
+  <!-- Edge -> Relay status -->
+  <path d="M 820 492 L 900 404" stroke="#57606a" stroke-width="2" marker-end="url(#arrow-gray)" stroke-dasharray="5 4"/>
+  <text x="700" y="430" class="label">status · telemetry</text>
+
+  <!-- Bottom note -->
+  <rect x="60" y="690" width="1080" height="34" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="80" y="712" class="label">Flow: Admin uploads a package → Server creates a targeted release → Relay caches it → Edge deploys it with Docker Compose.</text>
+
+  <!-- Legend -->
+  <circle cx="82" cy="676" r="4" fill="#0969da"/>
+  <text x="94" y="680" class="label">server</text>
+  <circle cx="152" cy="676" r="4" fill="#1a7f37"/>
+  <text x="164" y="680" class="label">relay</text>
+  <circle cx="222" cy="676" r="4" fill="#8250df"/>
+  <text x="234" y="680" class="label">edge</text>
+</svg>

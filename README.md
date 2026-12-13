@@ -2,6 +2,17 @@
 
 轻量化的三层 Docker 分布式部署系统：**Server** 负责控制面与 HTTP API，**Relay** 负责包缓存与边缘状态汇聚，**Edge** 只连接 Relay 并执行 Docker Compose 部署。
 
+<p align="center">
+  <a href="https://github.com/Sanchez023/ez-pull/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/Sanchez023/ez-pull/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <img alt="python" src="https://img.shields.io/badge/python-3.12-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.0-8250df">
+</p>
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="Ez Pull architecture" width="100%">
+</p>
+
 ## 定位与范围
 
 Ez Pull 是面向私有化、离线和单租户场景的轻量部署系统，只依赖自有组件：
@@ -15,15 +26,7 @@ Ez Pull 是面向私有化、离线和单租户场景的轻量部署系统，只
 
 ## 架构
 
-```mermaid
-flowchart LR
-    Admin[管理端 / 脚本] -->|Bearer Token| Server[Ez Pull Server<br/>:8080]
-    Server -->|注册 / 遥测 / 定向发布| Relay1[Relay 1<br/>:7402]
-    Server --> Relay2[Relay 2<br/>:7402]
-    Relay1 --> Edge1[Edge 1]
-    Relay1 --> Edge2[Edge 2]
-    Relay2 --> Edge3[Edge 3]
-```
+上图展示了 Server / Relay / Edge 三层结构，以及管理端发布、Relay 缓存和 Edge 部署的数据流。
 
 发布流程：
 
@@ -36,6 +39,10 @@ flowchart TD
     E --> F[docker compose up -d]
     F --> G[上报部署状态和历史]
 ```
+
+## 版本与发布
+
+当前版本：`0.1.0`。发布包、校验文件和版本说明见 [GitHub Releases](https://github.com/Sanchez023/ez-pull/releases)；维护者构建步骤见 [docs/release.md](docs/release.md)。
 
 ## 快速开始
 

@@ -1539,8 +1539,8 @@ class EzPullTests(unittest.TestCase):
             state = ez_pull.SelfUpdateState(root / "state.json")
             updater = ez_pull.SelfUpdater(state, program_path=root / "ez_pull.py")
             self.assertTrue(updater.should_apply({"app": ez_pull.CONTROL_APP, "version": "99.0.0"}))
-            self.assertFalse(updater.should_apply({"app": ez_pull.CONTROL_APP, "version": "0.3.0"}))
-            self.assertFalse(updater.should_apply({"app": ez_pull.CONTROL_APP, "version": "0.2.0"}))
+            self.assertFalse(updater.should_apply({"app": ez_pull.CONTROL_APP, "version": "0.0.2"}))
+            self.assertFalse(updater.should_apply({"app": ez_pull.CONTROL_APP, "version": "0.0.1"}))
             state.mark_attempted("99.0.0")
             self.assertFalse(updater.should_apply({"app": ez_pull.CONTROL_APP, "version": "99.0.0"}))
 
